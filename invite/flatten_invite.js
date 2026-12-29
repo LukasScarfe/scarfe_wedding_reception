@@ -14,22 +14,24 @@ const { pathToFileURL } = require('url');
 const CHROME = process.argv[2] || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const DPI = 600, PAGE = [5.25, 7.25], BLEED = 0.125;
 const W = PAGE[0] * DPI, H = PAGE[1] * DPI;
+const SPARE = 8;   // CSS px of magenta around the page, cropped off below
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'invite-'));
 const html = path.join(__dirname, '.flatten-tmp.html');   // beside the images it uses
 const shot = path.join(tmp, 'page.png');
 try {
-  // Lay the page out as in print, and place the photo's dots 1:1 on the pixels.
+  // Lay the page out as in print, and place the photo's dots 1:1 on the pixels. Chrome can
+  // shift the page a few pixels, so it sits on magenta and is cropped to where it really is.
   fs.writeFileSync(html, fs.readFileSync(path.join(__dirname, 'invite-staples.html'), 'utf8').replace('</style>',
-    'body { display: block; min-height: 0; padding: 0; background: none; } .photo { background-origin: border-box; }\n</style>'));
+    `html { background: #f0f; } body { display: block; min-height: 0; padding: ${SPARE}px; background: none; } .photo { background-origin: border-box; }\n</style>`));
   execFileSync(CHROME, ['--headless', '--disable-gpu', '--hide-scrollbars', `--user-data-dir=${path.join(tmp, 'profile')}`,
-    `--force-device-scale-factor=${DPI / 96}`, `--window-size=${PAGE[0] * 96},${PAGE[1] * 96}`,
+    `--force-device-scale-factor=${DPI / 96}`, `--window-size=${PAGE[0] * 96 + 2 * SPARE},${PAGE[1] * 96 + 2 * SPARE}`,
     '--virtual-time-budget=15000', `--screenshot=${shot}`, pathToFileURL(html).href], { stdio: 'ignore', timeout: 90000 });
 
   // Decode the PNG to plain RGB.
   const png = fs.readFileSync(shot), idat = [];
   const w = png.readUInt32BE(16), h = png.readUInt32BE(20), type = png[25];
-  if (w !== W || h !== H || png[24] !== 8 || png[28] || (type !== 2 && type !== 6)) {
+  if (w < W || h < H || png[24] !== 8 || png[28] || (type !== 2 && type !== 6)) {
     throw new Error(`unexpected screenshot: ${w}x${h}, colour type ${type}`);
   }
   for (let p = 8; p < png.length;) {
@@ -38,7 +40,7 @@ try {
     p += len + 12;
   }
   const n = type === 6 ? 4 : 3, stride = w * n, data = zlib.inflateSync(Buffer.concat(idat));
-  const rows = Buffer.alloc((w * 3 + 1) * h);   // re-filtered with "Up" to compress well
+  const decoded = [];
   let prev = Buffer.alloc(stride);
   for (let y = 0; y < h; y++) {
     const start = y * (stride + 1), filter = data[start], row = data.subarray(start + 1, start + 1 + stride);
@@ -52,12 +54,30 @@ try {
         row[i] += pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
       }
     }
-    const out = y * (w * 3 + 1);
-    rows[out] = 2;
-    for (let x = 0; x < w; x++) {
-      for (let k = 0; k < 3; k++) rows[out + 1 + x * 3 + k] = row[x * n + k] - prev[x * n + k];
-    }
+    decoded.push(row);
     prev = row;
+  }
+
+  // Find the page on the magenta, and insist that all four of its edges are paper.
+  const isPaper = (x, y) => {
+    const [r, g, b] = decoded[y].subarray(x * n, x * n + 3);
+    return r > 150 && r < 250 && g > 150 && g < 250 && b > 130 && b < r;
+  };
+  let left = 0, top = 0;
+  while (left < w && !isPaper(left, h >> 1)) left++;
+  while (top < h && !isPaper(w >> 1, top)) top++;
+  if (left + W > w || top + H > h) throw new Error(`page not fully captured: starts at ${left},${top}`);
+  for (let y = 0; y < H; y++) if (!isPaper(left, top + y) || !isPaper(left + W - 1, top + y)) throw new Error(`bad side edge at row ${y}`);
+  for (let x = 0; x < W; x++) if (!isPaper(left + x, top) || !isPaper(left + x, top + H - 1)) throw new Error(`bad top or bottom edge at column ${x}`);
+
+  const rows = Buffer.alloc((W * 3 + 1) * H);   // re-filtered with "Up" to compress well
+  for (let y = 0; y < H; y++) {
+    const out = y * (W * 3 + 1), row = decoded[top + y], above = y ? decoded[top + y - 1] : null;
+    rows[out] = 2;
+    for (let x = 0; x < W; x++) {
+      const p = (left + x) * n;
+      for (let k = 0; k < 3; k++) rows[out + 1 + x * 3 + k] = row[p + k] - (above ? above[p + k] : 0);
+    }
   }
   const image = zlib.deflateSync(rows, { level: 9 });
 
@@ -70,8 +90,8 @@ try {
     [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /BleedBox [0 0 ${pw} ${ph}]`
       + ` /TrimBox [${t} ${t} ${pw - t} ${ph - t}] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>`],
     [`<< /Length ${draw.length} >>`, draw],
-    [`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8`
-      + ` /Filter /FlateDecode /DecodeParms << /Predictor 15 /Colors 3 /BitsPerComponent 8 /Columns ${w} >>`
+    [`<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8`
+      + ` /Filter /FlateDecode /DecodeParms << /Predictor 15 /Colors 3 /BitsPerComponent 8 /Columns ${W} >>`
       + ` /Length ${image.length} >>`, image],
   ];
   const parts = [], offsets = [];
@@ -89,7 +109,7 @@ try {
     + `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
   const out = path.join(__dirname, 'invite-staples-flat.pdf');
   fs.writeFileSync(out, Buffer.concat(parts));
-  console.log(`${out}: ${w}x${h}, ${(size / 1e6).toFixed(1)} MB`);
+  console.log(`${out}: ${W}x${H}, page found at ${left},${top}, ${(size / 1e6).toFixed(1)} MB`);
 } finally {
   fs.rmSync(html, { force: true });
   try { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch { /* left for the OS to clear */ }
