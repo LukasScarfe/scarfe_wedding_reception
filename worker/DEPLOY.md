@@ -30,15 +30,24 @@ in this repo. One entry per household/invite:
 - `id` — unique slug, lowercase letters/numbers/hyphens only.
 - `match` — every name that should successfully "find" this invitation
   when typed into the RSVP page (so either spouse can look it up).
+  Capitals, accents, apostrophes, hyphens and spaces are ignored. A
+  first or last name alone works, and so does the start of one ("Anne"
+  finds "Anne-Marie"), as long as only one invitation fits; otherwise
+  the page asks for the full name. Nicknames that aren't the start of
+  the name need their own entry ("Mike" as well as "Michael").
 - `guests` — the actual people on the invite; each gets their own
-  attending/not-attending toggle on the RSVP form.
+  attending/not-attending toggle on the RSVP form. List an unnamed
+  plus-one as "Guest of Jane Smith" (starting with exactly "Guest of ")
+  and the form adds a box for their name, saved as `plusOneName`.
 
 Commit it to the repo's default branch (`main`).
 
 Responses will show up automatically in this repo too, one file per
 household at `rsvps/<id>.json`, created the moment someone submits —
 that's your guest list *and* your RSVP tracker, both private, both
-version-controlled.
+version-controlled. Guests can look themselves up again and change their
+reply: the file then holds the latest reply, with every earlier version
+kept under `history` (oldest first).
 
 ## 2. Create a scoped GitHub token
 
@@ -107,12 +116,12 @@ Cloudflare dashboard → Turnstile → Add site.
 You'll get a **Site Key** and a **Secret Key**.
 
 - Site key → paste into `rsvp.html`, replacing `YOUR_TURNSTILE_SITE_KEY`
-  (both places it appears — the class stays `cf-turnstile`)
+  (both places it appears: the lookup form and the reply form)
 - Secret key → `npx wrangler secret put TURNSTILE_SECRET` (step 4)
 
-Without this, the RSVP endpoints are still safe (name lookups only
-return the invite's first names + whether it's replied, and everything
-still checks the guest list server-side) — Turnstile just keeps
+Without this, the RSVP endpoints are still guarded (a lookup only
+returns that invite's guest names + whether it's replied, and a reply
+must carry a name on the invite) — Turnstile just keeps
 automated scripts from hammering the lookup endpoint to enumerate names.
 
 ## 7. Test it
@@ -126,8 +135,8 @@ let Pages deploy, then visit `rsvp.html` there. Look up a name from your
 - A real name finds the invite and shows the reply form
 - A made-up name shows "we couldn't find an invitation"
 - Submitting creates `rsvps/<id>.json` in the private repo
-- Submitting a second time (or looking the same name up again) reports
-  it's already replied
+- Looking the same name up again shows that reply, and sending a change
+  updates the file and adds the old version to `history`
 
 ## Updating the guest list later
 

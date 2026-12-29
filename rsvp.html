@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=Playfair+Display:wght@800;900&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=League+Gothic&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="assets/css/site.css?v=bc49a1f517" />
+<link rel="stylesheet" href="assets/css/site.css?v=a26d2b7b69" />
 </head>
 
 <body>
@@ -47,20 +47,20 @@
       <div class="rsvp-step" id="step-lookup">
         <p class="kicker">Public Notice</p>
         <h1>The RSVP Desk</h1>
-        <p class="deck">Enter your name as it appears on your invitation.</p>
+        <p class="deck">Enter your first name, last name or both. Kindly reply by the 1<sup>st</sup> of April. Already replied? Enter your name again to make changes.</p>
 
         <form id="lookup-form" class="rsvp-form coupon" novalidate>
           <p class="coupon__title">RSVP Here</p>
           <div class="field">
             <label for="first-name">First name</label>
-            <input type="text" id="first-name" name="firstName" autocomplete="given-name" required maxlength="80" />
+            <input type="text" id="first-name" name="firstName" autocomplete="given-name" maxlength="80" />
           </div>
           <div class="field">
             <label for="last-name">Last name</label>
-            <input type="text" id="last-name" name="lastName" autocomplete="family-name" required maxlength="80" />
+            <input type="text" id="last-name" name="lastName" autocomplete="family-name" maxlength="80" />
           </div>
 
-          <div class="cf-turnstile" data-sitekey="YOUR_TURNSTILE_SITE_KEY" data-theme="light"></div>
+          <div class="cf-turnstile" id="lookup-turnstile" data-sitekey="YOUR_TURNSTILE_SITE_KEY" data-theme="light"></div>
 
           <p class="rsvp-status" id="lookup-status" role="alert"></p>
 
@@ -82,6 +82,8 @@
             <label for="message">A note for the couple (optional)</label>
             <textarea id="message" name="message" rows="3" maxlength="600"></textarea>
           </div>
+
+          <div class="cf-turnstile" id="reply-turnstile" data-sitekey="YOUR_TURNSTILE_SITE_KEY" data-theme="light"></div>
 
           <p class="rsvp-status" id="reply-status" role="alert"></p>
 
@@ -106,6 +108,6 @@
 
 <script src="assets/js/puzzle.js?v=1bbc23e495"></script>
 <script src="assets/js/site.js?v=fbedc254cd"></script>
-<script src="assets/js/rsvp.js?v=a76e0b3c25" data-page-script></script>
+<script src="assets/js/rsvp.js?v=ff39c5cfeb" data-page-script></script>
 </body>
 </html>

@@ -361,6 +361,8 @@ sup { font-size: .62em; line-height: 0; vertical-align: baseline; position: rela
 }
 .rsvp-form textarea { border: 1px solid var(--ink); padding: 8px; resize: vertical; }
 
+.rsvp-form .rsvp-plus-one { margin-bottom: 14px; }
+
 .rsvp-guest { margin: 0 0 18px; padding: 0; border: 0; }
 .rsvp-guest legend {
   float: left; width: 100%;   /* keeps the rule above the name, not through it */

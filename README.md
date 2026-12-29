@@ -139,7 +139,8 @@ which is faster and avoids surprises with underscore-prefixed paths.
 
 `rsvp.html` + `assets/js/rsvp.js` is the guest-facing side of the RSVP
 system. Guests type their name, see their household, mark who's coming,
-and submit — once. There's no login and no per-guest code to distribute;
+and submit. Looking their name up again lets them change their reply, and
+every version is kept. There's no login and no per-guest code to distribute;
 matching is by name against a guest list you enter ahead of time.
 
 The actual data — the guest list and every response — lives in a
