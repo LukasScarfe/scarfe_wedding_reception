@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scarfe-Yap Gazette Puzzle Favour</title>
+<!-- The slip tied to each favour bag: what the Heart puzzle is, how to play,
+     and a QR code to the puzzle's own site. 9 x 7 cm, landscape.
+     Opened plainly it lays out nine slips on a landscape US Letter sheet, edge to edge,
+     with hairline cut guides. Add ?single for one slip on a 9 x 7 cm page.
+     Print at actual size (100%), never "fit to page". -->
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=Playfair+Display:wght@800;900&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=League+Gothic&display=swap" rel="stylesheet" />
+<style id="page-size">@page { size: 11in 8.5in; margin: 0; }</style>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; text-rendering: geometricPrecision; }
+  body { background: #3a3a38; padding: 10mm; }
+  @media print { body { background: none; padding: 0; } }
+
+  :root { --ink: #1b1a17; --ink-soft: #45413A; --tile: #DCD5C2; }
+
+  /* ── the sheet: 3 x 3 slips, no gutters, centred on landscape Letter ── */
+  .sheet { position: relative; width: 279.4mm; height: 215.9mm; background: #fff; margin: 0 auto; overflow: hidden; }
+  .grid { position: absolute; left: 4.7mm; top: 2.95mm; display: grid; grid-template-columns: repeat(3, 90mm); grid-template-rows: repeat(3, 70mm); }
+  .cuts { position: absolute; inset: 0; width: 279.4mm; height: 215.9mm; pointer-events: none; }
+  .cuts line { stroke: #b5b0a5; stroke-width: .1; }
+
+  body.single { padding: 10mm; }
+  body.single .sheet { width: 90mm; height: 70mm; }
+  body.single .grid { left: 0; top: 0; grid-template-columns: 90mm; grid-template-rows: 70mm; }
+  body.single .cuts { display: none; }
+  @media print { body.single { padding: 0; } }
+
+  /* ── one slip ── */
+  .slip { width: 90mm; height: 70mm; padding: 4.3mm 5mm 4.2mm; display: flex; flex-direction: column;
+          color: var(--ink); font-family: 'Old Standard TT', Georgia, serif; overflow: hidden; }
+
+  .mast { font-family: 'UnifrakturCook', 'Old English Text MT', serif; font-size: 15.5pt; text-align: center; line-height: 1; white-space: nowrap; }
+  .rules { border-top: 1.2pt solid var(--ink); border-bottom: .4pt solid var(--ink); height: 2.6pt; margin-top: 1.4mm; }
+  .dateline { display: flex; justify-content: space-between; font-size: 5.2pt; text-transform: uppercase; letter-spacing: .06em;
+              border-bottom: .4pt solid var(--ink); padding: .6mm 0 .5mm; }
+
+  .main { display: grid; grid-template-columns: 37mm 1fr; gap: 3.2mm; margin: 1.7mm 0 1.8mm; }
+  .left { display: flex; flex-direction: column; justify-content: center; border-right: .4pt solid var(--ink); padding-right: 3.2mm; margin-right: -.2mm; }
+  .board { display: block; width: 100%; }
+  .board text { font-family: 'League Gothic', 'Arial Narrow', sans-serif; }
+  .caption { font-style: italic; font-size: 5pt; line-height: 1.2; text-align: center; margin-top: .9mm; color: var(--ink-soft); }
+  .thanks { font-size: 5.8pt; line-height: 1.2; text-align: center; margin-top: 1.1mm; }
+  .thanks b { font-family: 'Playfair Display', Georgia, serif; font-weight: 800; }
+
+  h1 { font-family: 'Playfair Display', Georgia, serif; font-weight: 900; font-size: 10.6pt; line-height: 1; letter-spacing: -.01em; white-space: nowrap; }
+  .deck { font-style: italic; font-size: 5.9pt; line-height: 1.2; margin-top: .6mm; }
+  .right p.text { font-size: 6pt; line-height: 1.24; margin-top: 1.3mm; }
+  .right b { font-family: 'Playfair Display', Georgia, serif; font-weight: 800; }
+  .scan { display: flex; gap: 2mm; align-items: center; margin-top: 1.4mm; }
+  .scan img { flex: none; display: block; width: 14mm; height: 14mm; }
+  .scan p { font-size: 5.6pt; line-height: 1.22; }
+  .scan p b { display: block; font-size: 6.4pt; }
+
+  /* The delivery label: blanks to write the guest's name and table on. */
+  .label { margin-top: auto; border: 1pt solid var(--ink); padding: 0 2.2mm 1.6mm; height: 11.6mm;
+           display: flex; align-items: flex-end; gap: 1.4mm; font-size: 5.4pt; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+  .label .blank { border-bottom: .5pt solid var(--ink); height: 0; margin-bottom: .45mm; }
+  .label .name { flex: 1; }
+  .label .table { flex: none; width: 8.5mm; }
+  .label .gap { margin-left: 1.4mm; }
+  sup { font-size: .62em; line-height: 0; vertical-align: baseline; position: relative; top: -.55em; margin-left: .03em; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="grid">
+    <article class="slip">
+      <p class="mast">The Scarfe&ndash;Yap Gazette</p>
+      <div class="rules"></div>
+      <p class="dateline"><span>Puzzles</span><span>Favour Edition</span><span>Price: One Dance</span></p>
+      <div class="main">
+        <div class="left">
+          <svg class="board" aria-label="The Heart board, set for May 21"></svg>
+          <p class="caption">The board, set for the reception: May&nbsp;21<sup>st</sup>,&nbsp;2027.</p>
+          <p class="thanks"><b>Thank you</b> for celebrating with&nbsp;us!</p>
+        </div>
+        <div class="right">
+          <h1>The Whole Year Puzzle</h1>
+          <p class="deck">Nine pieces, one heart, every day of the year.</p>
+          <p class="text"><b>How to play.</b> Fit all nine pieces into the heart so they cover every square except today&rsquo;s month and day. Pieces may be turned and&nbsp;flipped.</p>
+          <div class="scan">
+            <img src="qr.svg" alt="QR code linking to yearpuzzle.michelleyap.ca/heart" />
+            <p><b>Stuck?</b>Scan for the daily puzzle and every solution, by its maker, Michelle Yap, at yearpuzzle.michelleyap.ca</p>
+          </div>
+        </div>
+      </div>
+      <p class="label"><span>Delivered to</span><span class="blank name"></span><span class="gap">Table No.</span><span class="blank table"></span></p>
+    </article>
+  </div>
+  <svg class="cuts" viewBox="0 0 279.4 215.9" aria-hidden="true"></svg>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var INK = '#1b1a17', SOFT = '#45413A', TILE = '#DCD5C2', PAPER = '#ffffff';
+
+  /* The Heart, as in assets/js/puzzle.js. Cells are [row, col]; labels run Jan to Dec, then 1 to 31. */
+  var CELLS = [[0,1],[0,2],[0,3],[1,1],[1,2],[1,3],[0,5],[0,6],[0,7],[1,5],[1,6],[1,7],
+               [2,0],[2,1],[2,2],[2,3],[2,4],[2,5],[2,6],[2,7],[2,8],
+               [3,0],[3,1],[3,2],[3,3],[3,4],[3,5],[3,6],[3,7],[3,8],
+               [4,1],[4,2],[4,3],[4,4],[4,5],[4,6],[4,7],[5,3],[5,4],[5,5],[6,3],[6,4],[6,5]];
+  var LABELS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  for (var d = 1; d <= 31; d++) LABELS.push(String(d));
+  var OPEN = [4, 11 + 21];   // May, 21
+
+  // Drawn like the website's board: tinted tiles, a heavy outline, the open date in reverse.
+  var cs = 10, g = .7, lw = .9, pad = lw;
+  var at = {};
+  CELLS.forEach(function (rc) { at[rc[0] * 16 + rc[1]] = true; });
+  function has(r, c) { return !!at[r * 16 + c]; }
+  var edge = '', tiles = '', text = '';
+  CELLS.forEach(function (rc, i) {
+    var r = rc[0], c = rc[1], x = c * cs, y = r * cs, open = OPEN.indexOf(i) !== -1;
+    if (!has(r - 1, c)) edge += 'M' + x + ' ' + y + 'h' + cs;
+    if (!has(r + 1, c)) edge += 'M' + x + ' ' + (y + cs) + 'h' + cs;
+    if (!has(r, c - 1)) edge += 'M' + x + ' ' + y + 'v' + cs;
+    if (!has(r, c + 1)) edge += 'M' + (x + cs) + ' ' + y + 'v' + cs;
+    tiles += '<rect x="' + (x + g) + '" y="' + (y + g) + '" width="' + (cs - 2 * g) + '" height="' + (cs - 2 * g) + '" fill="' + (open ? INK : TILE) + '"/>';
+    text += '<text x="' + (x + cs / 2) + '" y="' + (y + cs / 2 + .3) + '" text-anchor="middle" dominant-baseline="central" font-size="' +
+            (open ? 5.6 : 4.8) + '" fill="' + (open ? PAPER : SOFT) + '">' + LABELS[i] + '</text>';
+  });
+  var W = 9 * cs + 2 * pad, H = 7 * cs + 2 * pad;
+  var board = document.querySelector('.board');
+  board.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  board.innerHTML = '<g transform="translate(' + pad + ',' + pad + ')">' +
+    '<path d="' + edge + '" fill="none" stroke="' + INK + '" stroke-width="' + lw + '" stroke-linecap="square"/>' + tiles + text + '</g>';
+
+  // One slip, or nine on a Letter sheet with cut guides along every shared edge.
+  if (/[?&]single\b/.test(location.search)) {
+    document.body.classList.add('single');
+    document.getElementById('page-size').textContent = '@page { size: 90mm 70mm; margin: 0; }';
+    return;
+  }
+  var grid = document.querySelector('.grid'), slip = grid.firstElementChild;
+  for (var k = 1; k < 9; k++) grid.appendChild(slip.cloneNode(true));
+  var X0 = 4.7, Y0 = 2.95, lines = '';
+  for (var i = 0; i <= 3; i++) {
+    lines += '<line x1="' + (X0 + i * 90) + '" y1="0" x2="' + (X0 + i * 90) + '" y2="215.9"/>';
+    lines += '<line x1="0" y1="' + (Y0 + i * 70) + '" x2="279.4" y2="' + (Y0 + i * 70) + '"/>';
+  }
+  document.querySelector('.cuts').innerHTML = lines;
+})();
+</script>
+</body>
+</html>

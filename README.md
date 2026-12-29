@@ -17,6 +17,9 @@ assets/js/puzzle.js         the daily puzzle, ported from The Whole Year Puzzle
 assets/js/rsvp.js           RSVP lookup/reply flow
 assets/halftone-front.png   newspaper halftone of the couple, for the front page (same as invite/)
 assets/halftone-venue.png   newspaper halftone of the hall, for the venue page
+favour/favour.html          the 9 x 7 cm (landscape) slip for the puzzle favour bags; nine to a landscape Letter sheet (?single for one)
+favour/favour-sheet.pdf     print this at 100% (actual size), then cut on the hairlines
+favour/qr.svg               QR code for https://yearpuzzle.michelleyap.ca/heart/
 worker/                     Cloudflare Worker API backing the RSVP page
 worker/DEPLOY.md            one-time setup for the RSVP system
 tools/make-botanicals.js    regenerates the leaf artwork
