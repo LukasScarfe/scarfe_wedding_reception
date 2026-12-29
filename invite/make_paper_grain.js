@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* Newsprint paper grain for invite-hires.html, drawn at print resolution.
+/* Newsprint paper grain for invite-hires.html and invite-staples.html (which
+   adds bleed), drawn at print resolution.
 
    invite.html makes its grain with an SVG filter, which Chrome flattens to
    72 dpi when it writes a PDF. This draws the same recipe (feTurbulence,
@@ -13,6 +14,7 @@ const zlib = require('zlib');
 
 const DPI = 600;                // matches photo-halftone.png
 const CARD = [5, 7];            // inches
+const BLEED = 0.125;            // inches added to every side for invite-staples.html
 const FREQ = 0.8;               // per CSS pixel (1/96 in); lower = coarser grain
 const OCTAVES = 3;
 const OPACITY = 0.34;           // higher = stronger grain
@@ -56,19 +58,7 @@ function noise(x, y) {
   return a + sy * (b - a);
 }
 
-const W = CARD[0] * DPI, H = CARD[1] * DPI, stride = 1 + W / 2;
 const MAX = 0.43;               // the filter's alpha is .55 * noise - .12
-const raw = Buffer.alloc(stride * H);
-for (let py = 0; py < H; py++) {
-  for (let px = 0; px < W; px++) {
-    const x = (px + 0.5) * 96 / DPI * FREQ, y = (py + 0.5) * 96 / DPI * FREQ;
-    let sum = 0;
-    for (let o = 0, k = 1; o < OCTAVES; o++, k *= 2) sum += noise(x * k, y * k) / k;
-    const alpha = Math.min(MAX, Math.max(0, 0.55 * (sum + 1) / 2 - 0.12));
-    const level = Math.round(alpha / MAX * (LEVELS - 1));
-    raw[py * stride + 1 + (px >> 1)] |= px & 1 ? level : level << 4;
-  }
-}
 
 function chunk(type, data) {
   const body = Buffer.concat([Buffer.from(type, 'latin1'), data]);
@@ -81,19 +71,39 @@ function chunk(type, data) {
   out.writeUInt32BE(data.length, 0); body.copy(out, 4); out.writeUInt32BE(~crc >>> 0, body.length + 4);
   return out;
 }
-const ihdr = Buffer.alloc(13);
-ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(H, 4); ihdr[8] = 4; ihdr[9] = 3;
-const phys = Buffer.alloc(9);
-phys.writeUInt32BE(Math.round(DPI / 0.0254), 0); phys.writeUInt32BE(Math.round(DPI / 0.0254), 4); phys[8] = 1;
-// Every shade is the same ink at a different opacity, so the card's own paper
-// colour shows through and stays exactly as it is in invite.html.
-const palette = Buffer.from(Array.from({ length: LEVELS }, () => INK).flat());
-const alphas = Buffer.from(Array.from({ length: LEVELS }, (_, l) => Math.round(255 * l / (LEVELS - 1) * MAX * OPACITY)));
 
-const out = path.join(__dirname, 'paper-grain.png');
-fs.writeFileSync(out, Buffer.concat([
-  Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-  chunk('IHDR', ihdr), chunk('pHYs', phys), chunk('PLTE', palette), chunk('tRNS', alphas),
-  chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0)),
-]));
-console.log(`${out}: ${W}x${H}, ${(fs.statSync(out).size / 1e6).toFixed(1)} MB`);
+function draw(file, bleed) {
+  const edge = bleed * DPI;       // the grain lines up with the unbled card
+  const W = CARD[0] * DPI + 2 * edge, H = CARD[1] * DPI + 2 * edge, stride = 1 + W / 2;
+  const raw = Buffer.alloc(stride * H);
+  for (let py = 0; py < H; py++) {
+    for (let px = 0; px < W; px++) {
+      const x = (px - edge + 0.5) * 96 / DPI * FREQ, y = (py - edge + 0.5) * 96 / DPI * FREQ;
+      let sum = 0;
+      for (let o = 0, k = 1; o < OCTAVES; o++, k *= 2) sum += noise(x * k, y * k) / k;
+      const alpha = Math.min(MAX, Math.max(0, 0.55 * (sum + 1) / 2 - 0.12));
+      const level = Math.round(alpha / MAX * (LEVELS - 1));
+      raw[py * stride + 1 + (px >> 1)] |= px & 1 ? level : level << 4;
+    }
+  }
+
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(H, 4); ihdr[8] = 4; ihdr[9] = 3;
+  const phys = Buffer.alloc(9);
+  phys.writeUInt32BE(Math.round(DPI / 0.0254), 0); phys.writeUInt32BE(Math.round(DPI / 0.0254), 4); phys[8] = 1;
+  // Every shade is the same ink at a different opacity, so the card's own paper
+  // colour shows through and stays exactly as it is in invite.html.
+  const palette = Buffer.from(Array.from({ length: LEVELS }, () => INK).flat());
+  const alphas = Buffer.from(Array.from({ length: LEVELS }, (_, l) => Math.round(255 * l / (LEVELS - 1) * MAX * OPACITY)));
+
+  const out = path.join(__dirname, file);
+  fs.writeFileSync(out, Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk('IHDR', ihdr), chunk('pHYs', phys), chunk('PLTE', palette), chunk('tRNS', alphas),
+    chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0)),
+  ]));
+  console.log(`${out}: ${W}x${H}, ${(fs.statSync(out).size / 1e6).toFixed(1)} MB`);
+}
+
+draw('paper-grain.png', 0);
+draw('paper-grain-bleed.png', BLEED);
