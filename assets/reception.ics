@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Scarfe Wedding Reception//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:reception-20270521@scarfe-wedding
+DTSTAMP:20270101T000000Z
+DTSTART;TZID=America/Toronto:20270521T173000
+DTEND;TZID=America/Toronto:20270522T000000
+SUMMARY:Michelle & Lukas's Wedding Reception
+LOCATION:Urban Fieldhouse\, 1203 Faith Dr\, Lakeshore\, ON
+DESCRIPTION:Guests are invited from 17:30\, with dinner to follow.
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Reception tomorrow
+END:VALARM
+END:VEVENT
+END:VCALENDAR
